@@ -149,7 +149,7 @@ let VM=today().slice(0,7),VT='overview';
 function dates(r,ym){
   const ms=String(r.months||'').split(/[,\s]+/).filter(Boolean).map(Number);
   if(ms.length&&!ms.includes(+ym.slice(5)))return[];
-  return String(r.days||'').split(/[,\s]+/).filter(Boolean).map(d=>ym+'-'+p2(/end/i.test(d)?lastDay(ym):Math.min(+d||1,lastDay(ym))));
+  return String(r.days||'').split(/[^0-9a-z]+/i).filter(d=>/^(\d+|end)$/i.test(d)).map(d=>ym+'-'+p2(/end/i.test(d)?lastDay(ym):Math.min(+d||1,lastDay(ym))));
 }
 function virt(r,d){
   const rk=r.id+'@'+d,ym=d.slice(0,7);
