@@ -311,7 +311,7 @@ function vHistory(){
 
 /* ---------- reminders (push notifications) ---------- */
 // Only reminder text and times go to the server; no amounts or balances.
-const PUSH_URL='',VAPID='BONCnhSPCK94l5k9Ai7VILJO6voUnwCz4ZmdzUwJ9Hur0n13qljcMc-Gnp0TqYKHJdkpAwbllDhmbBweyd7calA',PK='banana-push';
+const PUSH_URL='https://banana-tracker-push.bananatracker26.workers.dev',VAPID='BONCnhSPCK94l5k9Ai7VILJO6voUnwCz4ZmdzUwJ9Hur0n13qljcMc-Gnp0TqYKHJdkpAwbllDhmbBweyd7calA',PK='banana-push';
 const pushOn=()=>{try{return localStorage.getItem(PK)==='on'}catch(e){return false}};
 const pushCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
