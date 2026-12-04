@@ -18,7 +18,7 @@ h1,h2,.fig-n,.amt,.hero-n,.brand{font-family:Fredoka,"Plus Jakarta Sans",system-
 .band{padding:0}
 .appbar{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:600;white-space:nowrap}
-.logo{width:34px;height:34px;border-radius:11px;background:var(--yel);display:grid;place-items:center;flex:none}.logo svg{width:22px;height:22px}
+.logo{width:34px;height:34px;border-radius:11px;overflow:hidden;background:var(--yel);display:grid;place-items:center;flex:none}.logo img{width:100%;height:100%;display:block}
 .mswitch{display:flex;align-items:center;gap:2px;background:var(--soft);border-radius:99px;padding:3px}
 .mswitch .mon{font-weight:700;font-size:14px;padding:0 4px;white-space:nowrap;text-align:center;min-width:5.6em}
 button.ic{min-width:38px;min-height:38px;border-radius:99px;border:0;background:transparent;font-size:20px;line-height:1;padding:0;color:var(--ink)}
@@ -138,10 +138,10 @@ const lastDay=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).g
 const fdate=s=>{if(!s)return'No date';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-PH',{month:'short',day:'numeric'})};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const SPEND=a=>a!=='Savings';
-const TABS=[['overview','Home'],['income','Income'],['spending','Spend'],['goals','Goals'],['more','More'],['savings','Savings'],['recurring','Recurring'],['planner','Planner'],['history','History']];
-const IC={overview:'<path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',income:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',spending:'<path d="M12 21V9M7 14l5-5 5 5M4 4h16"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',savings:'<path d="M5 10a7 6 0 0 1 14 0v5H5zM9 15v4M15 15v4M12 4V2"/>',recurring:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',planner:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',history:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'};
+const TABS=[['overview','Home'],['income','Income'],['spending','Spend'],['goals','Goals'],['more','More'],['savings','Savings'],['recurring','Recurring'],['planner','Planner'],['history','History'],['reminders','Reminders']];
+const IC={overview:'<path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',income:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',spending:'<path d="M12 21V9M7 14l5-5 5 5M4 4h16"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',savings:'<path d="M5 10a7 6 0 0 1 14 0v5H5zM9 15v4M15 15v4M12 4V2"/>',recurring:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',planner:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',history:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',reminders:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
-const LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 12.2C6.2 20.2 16.8 20.2 19.8 7.4l-1.6-.8C15 11.2 9.2 13.6 3.6 12.2z" fill="#1d1a10"/><path d="M19 7l.9-2.6" stroke="#1d1a10" stroke-width="1.9" stroke-linecap="round"/></svg>';
+const LOGO='<img src="icons/icon-192.png" alt="">';
 let SHEETS={},SN=0;
 let VM=today().slice(0,7),VT='overview';
 
@@ -205,21 +205,21 @@ function render(){
   if(VM<S.start)VM=S.start;SHEETS={};SN=0;
   const C=cashNow(),F=flow(VM),O=opening(VM),close=[O[0]+F.net[0],O[1]+F.net[1]],mon=ymLabel(VM,1),cur=today().slice(0,7);
   const cashLines=S.accounts.filter(a=>SPEND(a)&&C[a]).map(a=>esc(a)+' '+peso(C[a])).join(' · ')||'Nothing received yet';
-  const sub=['savings','recurring','planner','history'].includes(VT);
+  const sub=['savings','recurring','planner','history','reminders'].includes(VT);
   const home=VT!=='overview'?'':`<section class="hero"><div class="k">Spendable right now</div><div class="hero-n">${peso(C._spend)}</div><div class="s">${cashLines}</div>
    <div class="hero-row"><span>Savings<b>${peso(C.Savings||0)}</b></span><span>End of ${esc(mon)}<b>${rng(close[0],close[1])}</b></span></div></section>
    <div class="stats"><div class="stat"><div class="k">Still coming in</div><div class="fig-n">${rng(F.inLo,F.inHi)}</div><div class="s">${esc(mon)} · not received yet</div></div>
    <div class="stat"><div class="k">Still to pay</div><div class="fig-n">${peso(F.plan+F.gLeft)}</div><div class="s">${esc(mon)} · bills, goals${F.savePlan?', savings':''}</div></div></div>
    ${S.checkin[VM]?'':`<div class="ask"><div><h2>Plan ${esc(mon)} 🍌</h2><p class="note" style="margin:0">Any plans? Saving up for something? Two questions and your month fills in.</p></div><button class="pri" data-act="checkin">Let's go</button></div>`}
    ${bars(F,O)}`;
-  const view=({overview:vOverview,income:vIncome,spending:vSpending,goals:vGoals,more:vMore,savings:vSavings,recurring:vRecurring,planner:vPlanner,history:vHistory})[VT](F,O,close);
+  const view=({overview:vOverview,income:vIncome,spending:vSpending,goals:vGoals,more:vMore,savings:vSavings,recurring:vRecurring,planner:vPlanner,history:vHistory,reminders:vReminders})[VT](F,O,close);
   $('#app').innerHTML=`<div class="wrap"><header class="appbar"><div class="brand"><span class="logo">${LOGO}</span><span>Banana Tracker</span></div>
    <div class="mswitch"><button class="ic" data-go="-1" aria-label="Previous month"${VM<=S.start?' disabled':''}>‹</button><span class="mon">${esc(mon)} ${VM.slice(0,4)}</span><button class="ic" data-go="1" aria-label="Next month">›</button>${VM!==cur?'<button class="today" data-go="0">Now</button>':''}</div></header>
    ${sub?`<p style="margin:6px 0 0"><a href="#${VM}-more" class="note" style="text-decoration:none;font-weight:600">‹ More</a></p>`:''}${home}<main>${view}</main></div>
    <nav class="tabbar" aria-label="Sections"><div>${TABS.slice(0,5).map(([k,v])=>`<a href="#${VM}-${k}"${k===VT||(k==='more'&&sub)?' aria-current="page"':''}><i>${svg(k)}</i>${v}</a>`).join('')}</div></nav>`;
 }
 function vMore(){
-  const C=cashNow(),it=[['savings','Savings',peso(C.Savings||0)+' saved'],['recurring','Recurring',S.recurring.filter(r=>r.active==='yes').length+' on, '+S.recurring.filter(r=>r.active!=='yes').length+' paused'],['planner','Payday planner','Your month, date by date'],['history','History & backup','Every change, plus save or restore a backup']];
+  const C=cashNow(),it=[['savings','Savings',peso(C.Savings||0)+' saved'],['recurring','Recurring',S.recurring.filter(r=>r.active==='yes').length+' on, '+S.recurring.filter(r=>r.active!=='yes').length+' paused'],['planner','Payday planner','Your month, date by date'],['reminders','Reminders',pushOn()?'On · paydays and due dates':'Get a notification on paydays and due dates'],['history','History & backup','Every change, plus save or restore a backup']];
   return`<div class="head"><h1>More</h1></div><div class="rows morelist">${it.map(([k,t,d])=>`<a class="row" href="#${VM}-${k}"><span class="ico">${svg(k)}</span><div><div class="t">${t}</div><div class="m">${esc(d)}</div></div><span class="amt" style="color:var(--mut)">›</span></a>`).join('')}</div>`;
 }
 function bars(F,O){
@@ -309,6 +309,44 @@ function vHistory(){
   return`<div class="box" style="margin-bottom:26px"><h2>Backup</h2><p class="note">Your budget lives on this phone only. Save a backup file now and then, so a new phone or a cleared browser doesn't wipe it.</p><div class="acts"><button class="pri" data-act="export">Save backup</button><button data-act="import">Restore from backup</button></div><input type="file" id="imp" accept="application/json,.json" hidden></div><h2>History</h2><p class="note">Every change, newest first.</p><div class="rows" style="margin-top:12px">${S.log.slice().reverse().map(e=>`<div class="row"><div><div class="m">${esc(e.t)}</div><div>${esc(e.m)}</div></div></div>`).join('')}</div>`;
 }
 
+/* ---------- reminders (push notifications) ---------- */
+// Only reminder text and times go to the server; no amounts or balances.
+const PUSH_URL='',VAPID='BONCnhSPCK94l5k9Ai7VILJO6voUnwCz4ZmdzUwJ9Hur0n13qljcMc-Gnp0TqYKHJdkpAwbllDhmbBweyd7calA',PK='banana-push';
+const pushOn=()=>{try{return localStorage.getItem(PK)==='on'}catch(e){return false}};
+const pushCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function reminders(){
+  const out=[],now=today(),at=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd,9).getTime()};
+  for(let i=0;i<3;i++){const ym=ymAdd(now.slice(0,7),i);if(ym<S.start)continue;const{inc,led}=month(ym);
+    for(const x of inc)if(x.status==='expected'&&x.expected&&x.expected>=now)out.push({id:'i:'+(x.rk||x.id),at:at(x.expected),title:'💰 '+x.label+' today',body:'Mark it received and say how much goes to savings.',url:'#'+ym+'-income'});
+    for(const l of led)if((l.status==='planned'||l.status==='allocated')&&l.kind==='out'&&l.date&&l.date>=now)out.push({id:'l:'+(l.rk||l.id),at:at(l.date),title:'🧾 '+l.desc+' is due today',body:'Pay it, then mark it paid.',url:'#'+ym+'-spending'});
+    if(i>0&&!S.checkin[ym])out.push({id:'m:'+ym,at:at(ym+'-01'),title:'🍌 New month! Plan '+ymLabel(ym,1),body:'Any plans this month? Saving up for anything? Tap to plan.',url:'#'+ym+'-overview'});}
+  return out.filter(r=>r.at>Date.now()-864e5).sort((a,b)=>a.at-b.at).slice(0,300);
+}
+async function pushPost(path,body){const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||'status '+(j.status||r.status));return j}
+const pushSub=async()=>(await navigator.serviceWorker.ready).pushManager.getSubscription();
+function pushSync(){if(!PUSH_URL||!pushOn()||!pushCan())return;clearTimeout(pushSync.t);pushSync.t=setTimeout(async()=>{try{const sub=await pushSub();if(!sub)return;const rem=reminders(),h=JSON.stringify([sub.endpoint,rem]);if(localStorage.getItem(PK+'-h')===h)return;await pushPost('/sync',{sub:sub.toJSON(),reminders:rem});localStorage.setItem(PK+'-h',h)}catch(e){}},1500)}
+async function pushEnable(){
+  try{const p=await Notification.requestPermission();if(p!=='granted'){pill('Notifications are blocked. Allow them in your phone settings.');render();return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))});
+    await pushPost('/sync',{sub:sub.toJSON(),reminders:reminders()});localStorage.setItem(PK,'on');localStorage.removeItem(PK+'-h');
+    await pushPost('/test',{sub:sub.toJSON()});S.log.push({t:stamp(),m:'Turned on reminders.'});save();pill('Reminders on! Check for a test notification');
+  }catch(e){pill("Couldn't turn on reminders: "+e.message)}render();
+}
+async function pushTest(){try{const sub=await pushSub();if(!sub)throw new Error('not subscribed');await pushPost('/test',{sub:sub.toJSON()});pill('Sent! Check your notifications')}catch(e){pill("Couldn't send: "+e.message)}}
+async function pushOff(){try{const sub=await pushSub();if(sub){await pushPost('/off',{sub:sub.toJSON()}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
+  localStorage.removeItem(PK);localStorage.removeItem(PK+'-h');S.log.push({t:stamp(),m:'Turned off reminders.'});save();render()}
+function vReminders(){
+  const on=pushOn(),rem=reminders().slice(0,8),ios=/iphone|ipad/i.test(navigator.userAgent);
+  const why=!PUSH_URL?'The reminder server isn\'t set up yet.':!pushCan()?(ios&&!standalone()?'On iPhone, add Banana Tracker to your home screen first, then open it from there and come back here.':'This browser can\'t do notifications. Open the app from your home screen.'):'Notification'in window&&Notification.permission==='denied'?'Notifications are blocked for this app. Allow them in your phone settings, then come back.':'';
+  return`<h1>Reminders</h1><div class="box" style="margin:12px 0 26px"><h2>${on?'Reminders are on 🔔':'Get a heads-up 🔔'}</h2>
+   <p class="note">A notification at 9 AM on each payday and each due date, plus a nudge to plan on the 1st of the month. Only the reminder text and time go to the reminder server, never amounts or balances.</p>
+   ${why?`<p style="color:var(--warn);margin:0 0 10px">${esc(why)}</p>`:''}
+   <div class="acts">${on?'<button class="pri" data-act="pushtest">Send a test</button><button data-act="pushoff">Turn off</button>':`<button class="pri" data-act="pushon"${why?' disabled':''}>Turn on reminders</button>`}</div></div>
+   <h2>Coming up</h2><div class="rows" style="margin-top:12px">${rem.length?rem.map(r=>`<div class="row"><div><div class="t">${esc(r.title)}</div><div class="m">${new Date(r.at).toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div></div></div>`).join(''):'<p class="note">Nothing coming up in the next few months.</p>'}</div>`;
+}
+
 /* ---------- forms ---------- */
 const DEF=()=>S.accounts.find(SPEND)||'Cash';
 const ACC=()=>S.accounts,SPA=()=>S.accounts.filter(SPEND);
@@ -377,6 +415,9 @@ document.addEventListener('click',e=>{
   else if(a==='export')exportData();
   else if(a==='import')$('#imp').click();
   else if(a==='checkin')checkin();
+  else if(a==='pushon')pushEnable();
+  else if(a==='pushtest')pushTest();
+  else if(a==='pushoff')pushOff();
   else if(a==='addr'){const inc=b.dataset.k2==='income';openForm('rec',{id:uid('r'),kind:inc?'income':'bill',label:'',account:DEF(),type:inc?'salary':'',category:inc?'':'Bills',amount:0,high:0,days:inc?'5':'1',months:'',active:'yes',notes:''},inc?'Add payday':'Add bill or debt','It will appear in every month from now on.',o=>{S.recurring.push(o);commit(`Added recurring ${inc?'payday':'bill'}: ${o.label} ${peso(o.amount)} on day ${o.days}.`)})}
   else if(a==='editr'){const r=S.recurring.find(y=>y.id===id);openForm('rec',r,'Edit '+r.label,'Future months follow the new values. Items you already marked keep theirs.',o=>{Object.assign(r,o);commit(`Edited recurring ${o.label}: ${peso(o.amount)}, day ${o.days}, ${o.active==='yes'?'on':'paused'}.`)})}
   else if(a==='toggler'){const r=S.recurring.find(y=>y.id===id);r.active=r.active==='yes'?'no':'yes';commit(`${r.active==='yes'?'Turned on':'Paused'} ${r.label}.`)}
@@ -418,7 +459,7 @@ function checkin(){
 /* ---------- saving (on this phone) ---------- */
 const KEY='budget-app-v1';
 function pill(t){const p=$('#pill');p.textContent=t;p.classList.add('on');clearTimeout(pill.t);pill.t=setTimeout(()=>p.classList.remove('on'),2200)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));pill('Saved')}catch(e){pill('Could not save on this phone')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));pill('Saved')}catch(e){pill('Could not save on this phone')}pushSync()}
 async function exportData(){
   const name='banana-tracker-backup-'+today()+'.json',blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Banana Tracker backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -435,7 +476,7 @@ S.checkin=S.checkin||{};
 if(!S.start){S.start=today().slice(0,7);S.log.push({t:stamp(),m:'Started a new budget.'})}
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(pushSync).catch(()=>{}));
 {let later=false;try{later=!!sessionStorage.getItem('later-'+VM)}catch(e){}if(!S.checkin[VM]&&VM===today().slice(0,7)&&!later)checkin()}
 }</script>
 </body></html>
